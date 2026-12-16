@@ -1,4 +1,11 @@
-.venv
-__pycache__
-.pytest_cache
+# Виртуальное окружение
+venv/
+.venv/
 
+# Артефакты Python и pytest
+__pycache__/
+.pytest_cache/
+
+# Кэш Selenium Manager (драйверы и метаданные)
+chromedriver/
+se-metadata.json

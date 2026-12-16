@@ -1,35 +1,30 @@
-from pages.base_page import BasePage
+"""Страница логина Swag Labs."""
 from selenium.webdriver.common.by import By
 
+from config import DEFAULT_PASSWORD, UserRole
+from pages.base_page import BasePage, Locator
+
+
 class LoginPage(BasePage):
-    # Локаторы элементов
-    USERNAME_INPUT = (By.ID, 'user-name')
-    PASSWORD_INPUT = (By.ID, 'password')
-    LOGIN_BUTTON = (By.ID, 'login-button')
-    ERROR_MESSAGE_LOGIN = (By.CSS_SELECTOR, '.error-message-container.error')
+    USERNAME_INPUT: Locator = (By.CSS_SELECTOR, '[data-test="username"]')
+    PASSWORD_INPUT: Locator = (By.CSS_SELECTOR, '[data-test="password"]')
+    LOGIN_BUTTON: Locator = (By.CSS_SELECTOR, '[data-test="login-button"]')
+    ERROR_MESSAGE: Locator = (By.CSS_SELECTOR, '[data-test="error"]')
 
-    def __init__(self, driver):
-        super().__init__(driver)
-
-# Используем для атомарных проверок по типу ввода не валидных кейсов
-    def enter_login(self, username):                    
+    def enter_username(self, username: str) -> None:
         self.type_text(self.USERNAME_INPUT, username)
 
-    def enter_password(self, password):
-        self.type_text(self.PASSWORD_INPUT, password)   
+    def enter_password(self, password: str) -> None:
+        self.type_text(self.PASSWORD_INPUT, password)
 
-    def click_login(self):
+    def click_login(self) -> None:
         self.click(self.LOGIN_BUTTON)
-        
-# Используем для кейсов в которых быть авторизованным - это предусловие
-    def login(self, username, password):                
-        self.enter_login(username)
-        self.enter_password(password)
+
+    def login(self, user: UserRole) -> None:
+        """Полный вход под встроенной ролью (пароль стандартный)."""
+        self.enter_username(user.value)
+        self.enter_password(DEFAULT_PASSWORD)
         self.click_login()
 
-# Выводим текст ошибки
-    def get_error_text(self):
-        return self.get_text(self.ERROR_MESSAGE_LOGIN)
-
-    
-    
+    def get_error_text(self) -> str:
+        return self.get_text(self.ERROR_MESSAGE)

@@ -1,22 +1,27 @@
+"""Корзина (/cart.html)."""
 from selenium.webdriver.common.by import By
-from pages.base_page import BasePage
+
+from config import Product
+from pages.base_page import BasePage, Locator
 
 
 class CartPage(BasePage):
-    CONTINUE_SHOPPING_BUTTON=(By.ID, 'continue-shopping')
-    CHECKOUT_BUTTON=(By.ID, 'checkout')
+    CHECKOUT_BUTTON: Locator = (By.CSS_SELECTOR, "[data-test='checkout']")
+    CONTINUE_SHOPPING_BUTTON: Locator = (By.CSS_SELECTOR, "[data-test='continue-shopping']")
+    CART_ITEM_NAME: Locator = (By.CSS_SELECTOR, "[data-test='inventory-item-name']")
 
-    def __init__(self, driver, timeout=10):
-        super().__init__(driver, timeout)
+    def get_item_names(self) -> list[str]:
+        """Имена товаров в корзине; пустой список, если корзина пуста."""
+        if not self.is_present(self.CART_ITEM_NAME):
+            return []
+        return self.get_texts(self.CART_ITEM_NAME)
 
-    def remove_item_by_name(self, item_slug: str):
-        locator = (By.ID, f'remove-{item_slug}')
-        self.click(locator)
+    def remove_item(self, product: Product) -> None:
+        self.click((By.CSS_SELECTOR, f'[data-test="remove-{product.slug}"]'))
 
-    def continue_shopping(self):
+    def continue_shopping(self) -> None:
         self.click(self.CONTINUE_SHOPPING_BUTTON)
 
-    def checkout(self):
+    def checkout(self) -> None:
         self.click(self.CHECKOUT_BUTTON)
 
-    

@@ -1,8 +1,12 @@
+"""Каталог товаров (/inventory.html) и сортировка."""
 from enum import Enum
+
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import Select
 from selenium.webdriver.support import expected_conditions as EC
-from pages.base_page import BasePage
+from selenium.webdriver.support.ui import Select
+
+from config import Product
+from pages.base_page import BasePage, Locator
 
 
 class SortOption(str, Enum):
@@ -13,35 +17,46 @@ class SortOption(str, Enum):
 
 
 class AllProductsPage(BasePage):
-    # Локаторы
-    PRODUCT_CARD=(By.CSS_SELECTOR, '.inventory_item_name')
-    ADD_TO_CART_BUTTON=(By.ID, 'add-to-cart')
-    REMOVE_BUTTON=(By.ID, 'remove-sauce-labs-backpack')
-    SORT_SELECT = (By.CSS_SELECTOR, "[data-test='product-sort-container']")
-    INVENTORY_ITEM_NAME=(By.CSS_SELECTOR, 'inventory_item_name ')
+    PAGE_TITLE: Locator = (By.CSS_SELECTOR, "[data-test='title']")
+    PRODUCT_NAME: Locator = (By.CSS_SELECTOR, "[data-test='inventory-item-name']")
+    PRODUCT_PRICE: Locator = (By.CSS_SELECTOR, "[data-test='inventory-item-price']")
+    SORT_DROPDOWN: Locator = (By.CSS_SELECTOR, "[data-test='product-sort-container']")
 
+    def get_page_title(self) -> str:
+        return self.get_text(self.PAGE_TITLE)
 
-    def __init__(self, driver, timeout=10):
-        super().__init__(driver, timeout)
+    def get_product_names(self) -> list[str]:
+        """Имена товаров в текущем порядке отображения."""
+        return self.get_texts(self.PRODUCT_NAME)
 
-    def click_product_card(self):
-        self.click(self.PRODUCT_CARD)
-
-    def click_add_to_cart(self):
-        self.click(self.ADD_TO_CART_BUTTON)
-
-    def click_remove(self):
-        self.click(self.REMOVE_BUTTON)
+    def get_prices(self) -> list[float]:
+        """Цены товаров в текущем порядке отображения."""
+        return [
+            float(price.replace("$", ""))
+            for price in self.get_texts(self.PRODUCT_PRICE)
+        ]
 
     def sort_by(self, option: SortOption) -> None:
-        select_element = self.wait.until(EC.visibility_of_element_located(self.SORT_SELECT))
-        Select(select_element).select_by_visible_text(option.value)
+        dropdown = self.wait.until(
+            EC.visibility_of_element_located(self.SORT_DROPDOWN)
+        )
+        Select(dropdown).select_by_visible_text(option.value)
 
-    def print_count_item(self):
-    # Находим все карточки и сохраняем в список
-        items = self.driver.find_elements(*self.INVENTORY_ITEM_NAME)
-    # Считаем длину списка и выводим в консоль
-        print(f"Количество товаров на странице: {len(items)}")
-        return len(items)
+    def open_product(self, product: Product) -> None:
+        """Открывает страницу товара кликом по его названию."""
+        locator: Locator = (
+            By.XPATH,
+            f'//a[normalize-space()="{product.title}"]',
+        )
+        self.click(locator)
 
+    def add_to_cart(self, product: Product) -> None:
+        self.click((By.CSS_SELECTOR, f'[data-test="add-to-cart-{product.slug}"]'))
 
+    def remove_from_cart(self, product: Product) -> None:
+        self.click((By.CSS_SELECTOR, f'[data-test="remove-{product.slug}"]'))
+
+    def is_add_button_visible(self, product: Product) -> bool:
+        return self.is_present(
+            (By.CSS_SELECTOR, f'[data-test="add-to-cart-{product.slug}"]')
+        )

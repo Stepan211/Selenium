@@ -1,35 +1,27 @@
+"""Страница детальной информации о товаре."""
 from selenium.webdriver.common.by import By
-from pages.base_page import BasePage
+
+from pages.base_page import BasePage, Locator
 
 
 class InventoryItemPage(BasePage):
-    BACK_TO_PRODUCTS_BUTTON=(By.ID, 'back-to-products')
-    REMOVE=(By.ID, 'remove')
-    ADD_TO_CART=(By.ID, 'add-to-cart')
-    INVENTORY_DETAIL_PRICE=(By.CSS_SELECTOR, '.inventory_details_price')
-    
+    BACK_TO_PRODUCTS_BUTTON: Locator = (By.CSS_SELECTOR, "[data-test='back-to-products']")
+    ADD_TO_CART_BUTTON: Locator = (By.CSS_SELECTOR, "[data-test='add-to-cart']")
+    REMOVE_BUTTON: Locator = (By.CSS_SELECTOR, "[data-test='remove']")
+    ITEM_NAME: Locator = (By.CSS_SELECTOR, "[data-test='inventory-item-name']")
+    ITEM_PRICE: Locator = (By.CSS_SELECTOR, "[data-test='inventory-item-price']")
 
-    def __init__(self, driver, timeout = 5):
-        super().__init__(driver, timeout)
+    def get_item_name(self) -> str:
+        return self.get_text(self.ITEM_NAME)
 
-# Возвращает из карточки товара на главную страницу
-    def click_back_to_products(self):
+    def get_item_price(self) -> float:
+        return float(self.get_text(self.ITEM_PRICE).replace("$", ""))
+
+    def add_to_cart(self) -> None:
+        self.click(self.ADD_TO_CART_BUTTON)
+
+    def remove_from_cart(self) -> None:
+        self.click(self.REMOVE_BUTTON)
+
+    def back_to_products(self) -> None:
         self.click(self.BACK_TO_PRODUCTS_BUTTON)
-
-# Удаляет товар из корзины
-    def click_remove(self):
-        self.click(self.REMOVE)
-
-# Добавляет товар в корзину
-    def click_add_to_cart(self):
-        self.click(self.ADD_TO_CART)
-
-# Выводит цену товара
-    def print_detail_price(self):
-        price = self.driver.find_element(*self.INVENTORY_DETAIL_PRICE).text
-        print(price)
-        return price
-    
-
-
-
